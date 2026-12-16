@@ -551,3 +551,464 @@ Why is this version better?
 4. Doesn't add an unnecessary trailing space.
 5. Works with any number of words.
 Note: The null check is included as defensive validation. In a real method, decide whether null should return an empty string or throw an exception according to the requirements.
+
+Map\<Character, Integer> m = new LinkedHashMap<>();\
+for (char c : str.toCharArray()) m.put(c, m.getOrDefault(c, 0) + 1);\
+for (Map.Entry\<Character, Integer> e : m.entrySet())\
+&#x20;   if (e.getValue() == 1) { System.out.println(e.getKey()); break; } &#x20;
+
+2. **Highest occurring character.** Track the max while looping over the entries.
+3. **Count vowels and consonants.** No map needed: `"aeiou".indexOf(ch) != -1`.
+4. **Word frequency.** Same code, but `str.split(" ")` instead of `toCharArray()`.
+5. **Print duplicates in order of appearance.** `LinkedHashMap` instead of `HashMap`.
+6. **Java 8 style (if asked):**
+These are **six important variations of Java Map and String interview programs**. Let's understand each one using the same spoon-feeding technique. 🥄
+
+We will reuse one concept throughout: **Store a character or word as a Key, and its occurrence count as a Value.**
+
+# **1. First non-repeating character**
+
+You already learned this.
+
+Input:
+
+```
+swiss
+```
+
+Map:
+
+```
+s = 3
+w = 1
+i = 1
+```
+
+Output:
+
+```
+w
+```
+
+Remember:
+
+- `LinkedHashMap` preserves insertion order.
+- `getOrDefault()` helps count occurrences.
+- `getValue() == 1` identifies non-repeating characters.
+- `break` stops after finding the first one.
+
+# **2. Highest occurring character**
+
+**Question:** Find the character that appears the maximum number of times.
+
+Input:
+
+```
+programming
+```
+
+Expected output:
+
+```
+r = 2
+```
+
+Actually, `g`, `m` and `r` all appear twice. With the following approach, we return the first character with the maximum frequency in insertion order: `r`.
+
+### **Step 1: Count character occurrences**
+
+```
+String str = "programming";
+
+Map<Character, Integer> m = new LinkedHashMap<>();
+
+for (char c : str.toCharArray()) {
+    m.put(c, m.getOrDefault(c, 0) + 1);
+}
+```
+
+The Map becomes:
+
+| Character | Count |
+| --------- | ----- |
+| p         | 1     |
+| r         | 2     |
+| o         | 1     |
+| g         | 2     |
+| a         | 1     |
+| m         | 2     |
+| i         | 1     |
+| n         | 1     |
+
+### **Step 2: Find the maximum count**
+
+```
+int max = 0;
+char maxChar = '\0';
+
+for (Map.Entry<Character, Integer> e : m.entrySet()) {
+
+    if (e.getValue() > max) {
+        max = e.getValue();
+        maxChar = e.getKey();
+    }
+}
+
+System.out.println(maxChar + " = " + max);
+```
+
+Understand these two variables:
+
+- `max`: Stores the highest occurrence count.
+- `maxChar`: Stores the character having that count.
+
+Dry run:
+
+| Character | Count | Current max | maxChar |
+| --------- | ----- | ----------- | ------- |
+| p         | 1     | 1           | p       |
+| r         | 2     | 2           | r       |
+| o         | 1     | 2           | r       |
+| g         | 2     | 2           | r       |
+| a         | 1     | 2           | r       |
+| m         | 2     | 2           | r       |
+
+Why does `maxChar` remain `r`?
+
+Because we used `>` instead of `>=`. When another character has the same maximum count, we don't replace the existing character.
+
+Output:
+
+```
+r = 2
+```
+
+# **3. Count vowels and consonants**
+
+**Question:** Count how many vowels and consonants are present in a string.
+
+Input:
+
+```
+Java Selenium
+```
+
+Expected output:
+
+```
+Vowels: 6
+Consonants: 6
+```
+
+### **Step 1: Understand the vowel condition**
+
+```
+"aeiou".indexOf(ch) != -1
+```
+
+What does this mean?
+
+`"aeiou"` contains all five vowels.
+
+`indexOf()` searches for the character.
+
+For example:
+
+```
+"aeiou".indexOf('a')  // 0
+"aeiou".indexOf('e')  // 1
+"aeiou".indexOf('x')  // -1
+```
+
+Therefore:
+
+- Result other than `-1` means vowel.
+- Result of `-1` means it is not a vowel.
+
+### **Step 2: Complete program**
+
+```
+String str = "Java Selenium";
+
+int vowels = 0;
+int consonants = 0;
+
+for (char ch : str.toLowerCase().toCharArray()) {
+
+    if (Character.isLetter(ch)) {
+
+        if ("aeiou".indexOf(ch) != -1) {
+            vowels++;
+        } else {
+            consonants++;
+        }
+    }
+}
+
+System.out.println("Vowels: " + vowels);
+System.out.println("Consonants: " + consonants);
+```
+
+Why use `Character.isLetter(ch)`?
+
+Because spaces, numbers and special characters should not be counted as consonants.
+
+Why use `toLowerCase()`?
+
+So that uppercase and lowercase vowels are treated equally.
+
+# **4. Word frequency**
+
+**Question:** Count how many times each word appears in a sentence.
+
+Input:
+
+```
+java selenium java testing selenium java
+```
+
+Expected output:
+
+```
+java = 3
+selenium = 2
+testing = 1
+```
+
+This is almost the same as your first non-repeating character program.
+
+The only difference:
+
+- Previously: `Character` was the key.
+- Now: `String` is the key.
+
+### **Step 1: Split the sentence**
+
+```
+String[] words = str.split("\\s+");
+```
+
+This converts the sentence into:
+
+**Word array**
+
+**java**
+
+0
+
+**selenium**
+
+1
+
+**java**
+
+2
+
+**testing**
+
+3
+
+**selenium**
+
+4
+
+**java**
+
+5
+
+### **Step 2: Count each word**
+
+```
+String str = "java selenium java testing selenium java";
+
+Map<String, Integer> m = new LinkedHashMap<>();
+
+for (String word : str.split("\\s+")) {
+    m.put(word, m.getOrDefault(word, 0) + 1);
+}
+
+for (Map.Entry<String, Integer> e : m.entrySet()) {
+    System.out.println(e.getKey() + " = " + e.getValue());
+}
+```
+
+Notice the difference:
+
+```
+Map<Character, Integer>  // Character frequency
+Map<String, Integer>     // Word frequency
+```
+
+The counting logic is exactly the same!
+
+# **5. Print duplicate characters in order of appearance**
+
+**Question:** Print only the characters that appear more than once, maintaining their first-appearance order.
+
+Input:
+
+```
+programming
+```
+
+Expected output:
+
+```
+r
+g
+m
+```
+
+Why this order?
+
+Because `r` first appeared before `g`, and `g` appeared before `m`.
+
+### **Solution**
+
+```
+String str = "programming";
+
+Map<Character, Integer> m = new LinkedHashMap<>();
+
+for (char c : str.toCharArray()) {
+    m.put(c, m.getOrDefault(c, 0) + 1);
+}
+
+for (Map.Entry<Character, Integer> e : m.entrySet()) {
+
+    if (e.getValue() > 1) {
+        System.out.println(e.getKey());
+    }
+}
+```
+
+The important difference:
+
+| Requirement                 | Condition           |
+| --------------------------- | ------------------- |
+| Non-repeating character     | `e.getValue() == 1` |
+| Repeating character         | `e.getValue() > 1`  |
+| Highest occurring character | Compare with `max`  |
+
+Notice that we don't use `break` here because we need to print all duplicate characters.
+
+# **6. Java 8 style**
+
+An interviewer might ask:
+
+"Can you write the same program using Java 8 features?"
+
+Java 8 introduced Streams, Lambda expressions and useful Map methods.
+
+Let's see two approaches.
+
+### **Approach A: Using Map.merge()**
+
+Instead of:
+
+```
+m.put(c, m.getOrDefault(c, 0) + 1);
+```
+
+You can write:
+
+```
+m.merge(c, 1, Integer::sum);
+```
+
+What does `merge()` do?
+
+- If the character doesn't exist, insert count `1`.
+- If the character already exists, add `1` to its existing count.
+
+Example:
+
+```
+m.merge('s', 1, Integer::sum);
+```
+
+If `s` already has count 2, its new count becomes 3.
+
+### **Approach B: Using Java 8 Streams**
+
+Find the first non-repeating character:
+
+```
+import java.util.*;
+import java.util.function.Function;
+import java.util.stream.Collectors;
+
+public class FirstNonRepeating {
+
+    public static void main(String[] args) {
+
+        String str = "swiss";
+
+        Map<Character, Long> m =
+            str.chars()
+               .mapToObj(c -> (char) c)
+               .collect(Collectors.groupingBy(
+                   Function.identity(),
+                   LinkedHashMap::new,
+                   Collectors.counting()
+               ));
+
+        m.entrySet().stream()
+         .filter(e -> e.getValue() == 1)
+         .findFirst()
+         .ifPresent(e -> System.out.println(e.getKey()));
+    }
+}
+```
+
+Let's understand the important Java 8 methods:
+
+| Method         | Meaning                                                   |
+| -------------- | --------------------------------------------------------- |
+| `chars()`      | Converts the string into an IntStream of character values |
+| `mapToObj()`   | Converts each value into a Character object               |
+| `groupingBy()` | Groups identical characters                               |
+| `counting()`   | Counts occurrences                                        |
+| `filter()`     | Filters entries matching a condition                      |
+| `findFirst()`  | Returns the first matching entry                          |
+| `ifPresent()`  | Executes the action when a result exists                  |
+
+We specifically use `LinkedHashMap::new` to preserve the original character order.
+
+# **7. Quick interview revision sheet**
+
+Remember these conditions. They are extremely important.
+
+| Interview question            | Logic                            |
+| ----------------------------- | -------------------------------- |
+| First non-repeating character | `count == 1`, then break         |
+| First repeating character     | Track previously seen characters |
+| Highest occurring character   | Find maximum count               |
+| Count vowels                  | `"aeiou".indexOf(ch) != -1`      |
+| Count consonants              | Letter but not vowel             |
+| Word frequency                | `Map<String, Integer>`           |
+| Duplicate characters          | `count > 1`                      |
+| All unique characters         | `count == 1`, no break           |
+
+# **8. Let's test you like a Java interviewer**
+
+I'll ask one question at a time. Select the correct answer, and I'll evaluate your logic before giving you the next question.
+
+**Java coding mock**
+
+Q1 / 5
+
+**Find the highest occurring character in the input: programming. Which character will the LinkedHashMap-based solution return when using a strict > comparison?**
+
+A. g
+
+B. m
+
+C. r
+
+D. p
+
+Submit answer
+
+**My advice:** First master the normal `for` loop and `LinkedHashMap` approach. Once you can explain every line without memorizing it, move to Java 8 Streams. That foundation will help considerably in Selenium Java automation interviews.
+
